@@ -9,4 +9,8 @@ class CropMaster extends Model
 {
     protected $table = 'crop_master';
     protected $guarded = [];
+
+    public function varieties(){
+        return $this->hasMany('App\Models\Master\VarietyMaster','crop_id','id');
+    }
 }

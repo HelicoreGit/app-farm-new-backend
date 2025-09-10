@@ -10,16 +10,20 @@ use Tymon\JWTAuth\Facades\JWTAuth;
 use Tymon\JWTAuth\Exceptions\JWTException;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Facades\DB;
+use App\Helpers;
 
 use App\Models\User;
 use App\Models\User\OrganizerDetails;
+use App\Models\FarmGlobal;
 
 class OrganizerController extends Controller
 {
-
     //add organizer data
     public function addOrEditOrganizer(Request $request){
         try{
+            DB::beginTransaction();
+
             // fetch requested data
             $arrInput = $request->all();
 
@@ -40,50 +44,85 @@ class OrganizerController extends Controller
                 return response()->json(['errors' => $validator->errors()], 400);
             }
 
-            $arrInput["password"]  = bcrypt('12345678');
+            if(isset($arrInput["id"]) && $arrInput["id"]){
 
-            if(isset($arrInput["photo"]) && $arrInput["photo"]){
-                $photo = $arrInput["photo"];
-                unset($arrInput["photo"]);
+                User::where('id',$arrInput["id"])->update([
+                    'email' => $arrInput["email"],
+                    'first_name' => $arrInput["first_name"],
+                    'last_name' => $arrInput["last_name"],
+                    'mobile' => 'required|unique:users',
+                    'state' => $arrInput["state"],
+                    'city' => $arrInput["city"],
+                ]);
+
+                OrganizerDetails::where('user_id',$arrInput["id"])->update([
+                    "aadhaar" => $arrInput["aadhaar"],
+                    "acreage_capacity" => $arrInput["acreage_capacity"]
+                ]);
+            }else{
+                $globalData = FarmGlobal::where('id',1)->first();
+                $orgNo = $globalData->organizer_no + 1;
+                
+                //create organizer
+                $userAddedId = User::create([
+                    'unique_no' =>  "ORG_".$orgNo,
+                    'email' => $arrInput["email"],
+                    'first_name' => $arrInput["first_name"],
+                    'last_name' => $arrInput["last_name"],
+                    'mobile' => 'required|unique:users',
+                    'state' => $arrInput["state"],
+                    'city' => $arrInput["city"],
+                    'login_for' =>'Both',
+                    'type' => 'Organizer',
+                    'password' => bcrypt('12345678'),
+                ])->id;
+
+                OrganizerDetails::create([
+                    "user_id" => $userAddedId,
+                    "aadhaar" => $arrInput["aadhaar"],
+                    "acreage_capacity" => $arrInput["acreage_capacity"]
+                ]);
+
+                FarmGlobal::where('id',1)->update(["organizer_no" => $orgNo]);
             }
-  
-            $globalData = FarmGlobal::where('id',1)->first();
-            $orgNo = $globalData->organizer_no + 1;
-            $arrInput["unique_no"] = "ORG_".$orgNo;
-            FarmGlobal::where('id',1)->update(["organizer_no" => $orgNo]);
-
-            $acreAgeCap = $arrInput["acreage_capacity"];
-            $aadhar = $arrInput["aadhaar"];
-
-            unset($arrInput["acreage_capacity"]);
-            unset($arrInput["aadhaar"]);
-
-            // set login_for web /app / both 
-            $arrInput["login_for"] = 'Both';
-            
-            //create organizer
-            $userAdded = User::create($arrInput)->id;
-
-            OrganizerDetails::create([
-                "user_id" => $userAdded->id,
-                "aadhaar" => $aadhar,
-                "acreage_capacity" => $acreAgeCap
-            ]);
 
             //S3 image path
-            $strUserFolder = "/organizer/".$userAdded."/";
+            $strUserFolder = "/organizer/".$userAddedId."/";
 
-            if(isset($photo) && $photo){
-                $photo = Helpers::uploadFileS3($strUserFolder,$photo);
-                User::where('id', $userAdded)->update(['photo' => $photo]);
+           if(isset($arrInput["photo"]) && $arrInput["photo"]){
+                $photo = Helpers::uploadFileS3($strUserFolder,$arrInput["photo"]);
+                User::where('id', $userAddedId)->update(['photo' => $photo]);
             }
 
-            if($userAdded){
-                return response()->json(['message' => 'User Details Added Sucessfully'], 200);
-            }
+            DB::commit();
+
+            return response()->json(['message' => 'Organizer Details Added Sucessfully'], 200);
         }catch (\Throwable $th) {
+            DB::rollBack();
+            Helpers::addError($th);
             Log::info("[ERROR][Web][User][OrganizerController][addOrEditOrganizer]" . $th);
             return response()->json(['error' => 'something went wrong'], 500);
         }
     }
+
+    //list all users 
+    public function listAllUsers(Request $request){
+        try{
+            DB::beginTransaction();
+
+            // fetch requested data
+            $arrInput = $request->all();
+
+            $userList = User::with('organizer_details','farmer_details')->where('type',$arrInput["user_type"])->get();
+
+            DB::commit();
+            return response()->json(['data' => $userList], 200);
+        }catch (\Throwable $th) {
+            DB::rollBack();
+            Helpers::addError($th);
+            Log::info("[ERROR][Web][User][OrganizerController][listAllUsers]" . $th);
+            return response()->json(['error' => 'something went wrong'], 500);
+        }
+    }
+
 }

@@ -18,11 +18,7 @@ class User extends Authenticatable implements JWTSubject
      *
      * @var list<string>
      */
-    protected $fillable = [
-        'name',
-        'email',
-        'password',
-    ];
+    protected $guarded = [];
 
     /**
      * The attributes that should be hidden for serialization.
@@ -61,5 +57,13 @@ class User extends Authenticatable implements JWTSubject
     public function getJWTCustomClaims()
     {
         return [];
+    }
+
+    public function organizer_details(){
+        return $this->hasMany('App\Models\User\OrganizerDetails','user_id','id');
+    }
+
+    public function farmer_details(){
+        return $this->hasMany('App\Models\User\FarmerDetails','user_id','id');
     }
 }
