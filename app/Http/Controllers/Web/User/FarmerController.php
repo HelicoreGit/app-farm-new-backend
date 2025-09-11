@@ -26,6 +26,8 @@ class FarmerController extends Controller
             // fetch requested data
             $arrInput = $request->all();
 
+            $status = null;
+
             $arrRules = [
                 'first_name' => 'required',
                 'last_name' => 'required',
@@ -55,9 +57,12 @@ class FarmerController extends Controller
 
                 // update farmer details
                 Farmer::where('id',$farmerId)->update($arrInput);
-            }else{                
+                $status = 'Updated';
+            }else{
+                $arrInput["added_by"] = JWTAuth::user()->id;
                 //create farmer
                 $farmerId = Farmer::create($arrInput)->id;
+                $status = 'Added';
             }
 
             //S3 image path
@@ -70,7 +75,7 @@ class FarmerController extends Controller
 
             DB::commit();
 
-            return response()->json(['message' => 'Farmer Details Added Sucessfully'], 200);
+            return response()->json(['message' => 'Farmer Details '. $status .' Sucessfully'], 200);
         }catch (\Throwable $th) {
             DB::rollBack();
             Helpers::addError($th);

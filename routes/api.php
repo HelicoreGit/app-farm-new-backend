@@ -19,7 +19,7 @@ Route::group(['middleware' => 'jwt','prefix' => '/web/user'], function () {
     Route::get('list-users',[OrganizerController::class,'listAllUsers']);
 
     Route::post('add-update-farmer',[FarmerController::class,'addOrEditFarmerDetails']);
-    Route::get('list-farmers',[FarmerController::class,'listAllFarmers']);
+    Route::get('farmers-list',[FarmerController::class,'listAllFarmers']);
 });
 
 Route::group(['middleware' => 'jwt','prefix' => '/web/master'], function () { 
@@ -39,4 +39,12 @@ Route::group(['middleware' => 'jwt','prefix' => '/web/master'], function () {
     Route::post('add-irrigation',[MasterController::class,'addUpdateIrrigationDetails']);
     Route::post('change-irrigation-status/{id}',[MasterController::class,'changeIrrigationStatus']);
     Route::get('irrigation-list',[MasterController::class,'irrigationList']);
+
+    Route::post('add-update-crop-task',[MasterController::class,'addUpdateCropTaskDetails']);
+    Route::post('change-crop-task-status/{id}',[MasterController::class,'changeCropTaskStatus']);
+    Route::get('crop-task-list',[MasterController::class,'cropTaskList']);
+
+    Route::post('add-update-crop-calendar',[MasterController::class,'addUpdateCropCalendarDetails']);
+    Route::post('change-crop-calendar-status/{id}',[MasterController::class,'changeCropCalendarStatus']);
+    Route::get('crop-calendar-list',[MasterController::class,'cropCalendarList']);
 });

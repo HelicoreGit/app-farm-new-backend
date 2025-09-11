@@ -259,4 +259,124 @@ class MasterController extends Controller
             return response()->json(['error' => 'something went wrong'], 500);
         }
     }
+
+    // add update crop task data
+    public function addUpdateCropTaskDetails(Request $request){
+        try{
+            DB::beginTransaction();
+            $arrInput = $request->all();
+            $status = null;
+            
+            // update data 
+            if(isset($arrInput) && isset($arrInput["id"])){
+                CropTaskTemplate::where('id',$arrInput["id"])->update($arrInput);
+                $status = 'Updated';
+            }else{
+                CropTaskTemplate::create($arrInput);
+                $status = 'Added';
+            }
+            DB::commit();
+            return response()->json(["message" => "Data ".$status." Sucessfully"], 200);
+
+        }catch (\Throwable $th) {
+            DB::rollBack();
+            Helpers::addError($th);
+            Log::info("[ERROR] [Web] [Master] [MasterController] [addUpdateCropTaskDetails]" . $th);
+            return response()->json(['error' => 'something went wrong'], 500);
+        }
+    }
+
+    //change crop task status
+    public function changeCropTaskStatus(Request $request, $id){
+        try{
+            DB::beginTransaction();
+
+            CropTaskTemplate::where('id',$id)->update(["status" => $request->status]);
+
+            DB::commit();
+            return response()->json(["message" => "Status Updated Sucessfully"], 200);
+        }catch (\Throwable $th) {
+            DB::rollBack();
+            Helpers::addError($th);
+            Log::info("[ERROR] [Web] [Master] [MasterController] [changeCropTaskStatus]" . $th);
+            return response()->json(['error' => 'something went wrong'], 500);
+        }
+    }
+
+    //crop task list
+    public function cropTaskList(Request $request){
+        try{
+            DB::beginTransaction();
+
+            $cropTaskList = CropTaskTemplate::all();
+
+            DB::commit();
+            return response()->json(["data" => $cropTaskList], 200);
+        }catch (\Throwable $th) {
+            DB::rollBack();
+            Helpers::addError($th);
+            Log::info("[ERROR] [Web] [Master] [MasterController] [cropTaskList]" . $th);
+            return response()->json(['error' => 'something went wrong'], 500);
+        }
+    }
+
+    // add update crop calendar data
+    public function addUpdateCropCalendarDetails(Request $request){
+        try{
+            DB::beginTransaction();
+            $arrInput = $request->all();
+            $status = null;
+            
+            // update data 
+            if(isset($arrInput) && isset($arrInput["id"])){
+                CropCalendarTemplate::where('id',$arrInput["id"])->update($arrInput);
+                $status = 'Updated';
+            }else{
+                CropCalendarTemplate::create($arrInput);
+                $status = 'Added';
+            }
+            DB::commit();
+            return response()->json(["message" => "Data ".$status." Sucessfully"], 200);
+
+        }catch (\Throwable $th) {
+            DB::rollBack();
+            Helpers::addError($th);
+            Log::info("[ERROR] [Web] [Master] [MasterController] [addUpdateCropCalendarDetails]" . $th);
+            return response()->json(['error' => 'something went wrong'], 500);
+        }
+    }
+
+    //change crop calendar status
+    public function changeCropCalendarStatus(Request $request, $id){
+        try{
+            DB::beginTransaction();
+
+            CropCalendarTemplate::where('id',$id)->update(["status" => $request->status]);
+
+            DB::commit();
+            return response()->json(["message" => "Status Updated Sucessfully"], 200);
+        }catch (\Throwable $th) {
+            DB::rollBack();
+            Helpers::addError($th);
+            Log::info("[ERROR] [Web] [Master] [MasterController] [changeCropCalendarStatus]" . $th);
+            return response()->json(['error' => 'something went wrong'], 500);
+        }
+    }
+
+    //crop calendar list
+    public function cropCalendarList(Request $request){
+        try{
+            DB::beginTransaction();
+
+            $cropCalendarList = CropCalendarTemplate::all();
+
+            DB::commit();
+            return response()->json(["data" => $cropCalendarList], 200);
+        }catch (\Throwable $th) {
+            DB::rollBack();
+            Helpers::addError($th);
+            Log::info("[ERROR] [Web] [Master] [MasterController] [cropCalendarList]" . $th);
+            return response()->json(['error' => 'something went wrong'], 500);
+        }
+    }
 }
