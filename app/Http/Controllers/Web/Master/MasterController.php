@@ -33,8 +33,8 @@ class MasterController extends Controller
 
             // json decode
             if(isset($arrInput["variety_details"]) && $arrInput["variety_details"]){
-                // $varietyDetails = json_decode($arrInput["variety_details"],true);
-                $varietyDetails = $arrInput["variety_details"];
+                $varietyDetails = json_decode($arrInput["variety_details"],true);
+                // $varietyDetails = $arrInput["variety_details"];
                 unset($arrInput["variety_details"]);
             }
 
@@ -63,7 +63,7 @@ class MasterController extends Controller
             return response()->json(["message" => 'Crop Details Added Sucessfully'], 200);
         }catch (\Throwable $th) {
             DB::rollBack();
-            Helpers::addError($th);
+            Helpers::addErrorLog($th);
             Log::info("[ERROR] [Web] [Master] [MasterController] [addGlobalCrop]" . $th);
             return response()->json(['error' => 'something went wrong'], 500);
         }
@@ -72,16 +72,25 @@ class MasterController extends Controller
     //crop list with its varieties
     public function globalCropList(Request $request){
         try{
-            DB::beginTransaction();
-
             $cropDetails =  CropMaster::with('varieties')->get();
 
-            DB::commit();
             return response()->json(["data" => $cropDetails], 200);
         }catch (\Throwable $th) {
-            DB::rollBack();
-            Helpers::addError($th);
+            Helpers::addErrorLog($th);
             Log::info("[ERROR] [Web] [Master] [MasterController] [globalCropList]" . $th);
+            return response()->json(['error' => 'something went wrong'], 500);
+        }
+    }
+
+    //variety list of specific crop
+    public function globalVarietyList($id){
+        try{
+            $varietyList =  VarietyMaster::where('crop_id',$id)->get();
+
+            return response()->json(["data" => $varietyList], 200);
+        }catch (\Throwable $th) {
+            Helpers::addErrorLog($th);
+            Log::info("[ERROR] [Web] [Master] [MasterController] [globalVarietyList]" . $th);
             return response()->json(['error' => 'something went wrong'], 500);
         }
     }
@@ -98,13 +107,14 @@ class MasterController extends Controller
                 DB::commit();
                 return response()->json(["message" => "Data Updated Sucessfully"], 200);
             }else{
+                // add data
                 IrrigationMaster::create($arrInput);
                 DB::commit();           
                 return response()->json(["message" => "Data Added Sucessfully"], 200);
             }
         }catch (\Throwable $th) {
             DB::rollBack();
-            Helpers::addError($th);
+            Helpers::addErrorLog($th);
             Log::info("[ERROR] [Web] [Master] [MasterController] [addUpdateIrrigationDetails]" . $th);
             return response()->json(['error' => 'something went wrong'], 500);
         }
@@ -114,14 +124,12 @@ class MasterController extends Controller
     public function changeIrrigationStatus(Request $request, $id){
         try{
             DB::beginTransaction();
-
             IrrigationMaster::where('id',$id)->update(["status" => $request->status]);
-
-            DB::commit();
+            DB::commit(); 
             return response()->json(["message" => "Status Updated Sucessfully"], 200);
         }catch (\Throwable $th) {
             DB::rollBack();
-            Helpers::addError($th);
+            Helpers::addErrorLog($th);
             Log::info("[ERROR] [Web] [Master] [MasterController] [changeIrrigationStatus]" . $th);
             return response()->json(['error' => 'something went wrong'], 500);
         }
@@ -130,15 +138,10 @@ class MasterController extends Controller
     //irrigation list
     public function irrigationList(Request $request){
         try{
-            DB::beginTransaction();
-
             $irrigationList = IrrigationMaster::all();
-
-            DB::commit();
             return response()->json(["data" => $irrigationList], 200);
         }catch (\Throwable $th) {
-            DB::rollBack();
-            Helpers::addError($th);
+            Helpers::addErrorLog($th);
             Log::info("[ERROR] [Web] [Master] [MasterController] [irrigationList]" . $th);
             return response()->json(['error' => 'something went wrong'], 500);
         }
@@ -162,7 +165,7 @@ class MasterController extends Controller
             }
         }catch (\Throwable $th) {
             DB::rollBack();
-            Helpers::addError($th);
+            Helpers::addErrorLog($th);
             Log::info("[ERROR] [Web] [Master] [MasterController] [addUpdateFertilizerDetails]" . $th);
             return response()->json(['error' => 'something went wrong'], 500);
         }
@@ -179,7 +182,7 @@ class MasterController extends Controller
             return response()->json(["message" => "Status Updated Sucessfully"], 200);
         }catch (\Throwable $th) {
             DB::rollBack();
-            Helpers::addError($th);
+            Helpers::addErrorLog($th);
             Log::info("[ERROR] [Web] [Master] [MasterController] [changeFertilizerStatus]" . $th);
             return response()->json(['error' => 'something went wrong'], 500);
         }
@@ -188,15 +191,11 @@ class MasterController extends Controller
     //fertilizer list
     public function fertilizerList(Request $request){
         try{
-            DB::beginTransaction();
-
             $fertilizerList = FertilizerMaster::all();
 
-            DB::commit();
             return response()->json(["data" => $fertilizerList], 200);
         }catch (\Throwable $th) {
-            DB::rollBack();
-            Helpers::addError($th);
+            Helpers::addErrorLog($th);
             Log::info("[ERROR] [Web] [Master] [MasterController] [fertilizerList]" . $th);
             return response()->json(['error' => 'something went wrong'], 500);
         }
@@ -220,7 +219,7 @@ class MasterController extends Controller
             }
         }catch (\Throwable $th) {
             DB::rollBack();
-            Helpers::addError($th);
+            Helpers::addErrorLog($th);
             Log::info("[ERROR] [Web] [Master] [MasterController] [addUpdatePesticideDetails]" . $th);
             return response()->json(['error' => 'something went wrong'], 500);
         }
@@ -237,7 +236,7 @@ class MasterController extends Controller
             return response()->json(["message" => "Status Updated Sucessfully"], 200);
         }catch (\Throwable $th) {
             DB::rollBack();
-            Helpers::addError($th);
+            Helpers::addErrorLog($th);
             Log::info("[ERROR] [Web] [Master] [MasterController] [changePesticideStatus]" . $th);
             return response()->json(['error' => 'something went wrong'], 500);
         }
@@ -246,15 +245,11 @@ class MasterController extends Controller
     //pesticide list
     public function pesticideList(Request $request){
         try{
-            DB::beginTransaction();
-
             $pesticideList = PesticideMaster::all();
 
-            DB::commit();
             return response()->json(["data" => $pesticideList], 200);
         }catch (\Throwable $th) {
-            DB::rollBack();
-            Helpers::addError($th);
+            Helpers::addErrorLog($th);
             Log::info("[ERROR] [Web] [Master] [MasterController] [pesticideList]" . $th);
             return response()->json(['error' => 'something went wrong'], 500);
         }
@@ -280,7 +275,7 @@ class MasterController extends Controller
 
         }catch (\Throwable $th) {
             DB::rollBack();
-            Helpers::addError($th);
+            Helpers::addErrorLog($th);
             Log::info("[ERROR] [Web] [Master] [MasterController] [addUpdateCropTaskDetails]" . $th);
             return response()->json(['error' => 'something went wrong'], 500);
         }
@@ -297,7 +292,7 @@ class MasterController extends Controller
             return response()->json(["message" => "Status Updated Sucessfully"], 200);
         }catch (\Throwable $th) {
             DB::rollBack();
-            Helpers::addError($th);
+            Helpers::addErrorLog($th);
             Log::info("[ERROR] [Web] [Master] [MasterController] [changeCropTaskStatus]" . $th);
             return response()->json(['error' => 'something went wrong'], 500);
         }
@@ -306,15 +301,11 @@ class MasterController extends Controller
     //crop task list
     public function cropTaskList(Request $request){
         try{
-            DB::beginTransaction();
-
             $cropTaskList = CropTaskTemplate::all();
 
-            DB::commit();
             return response()->json(["data" => $cropTaskList], 200);
         }catch (\Throwable $th) {
-            DB::rollBack();
-            Helpers::addError($th);
+            Helpers::addErrorLog($th);
             Log::info("[ERROR] [Web] [Master] [MasterController] [cropTaskList]" . $th);
             return response()->json(['error' => 'something went wrong'], 500);
         }
@@ -340,7 +331,7 @@ class MasterController extends Controller
 
         }catch (\Throwable $th) {
             DB::rollBack();
-            Helpers::addError($th);
+            Helpers::addErrorLog($th);
             Log::info("[ERROR] [Web] [Master] [MasterController] [addUpdateCropCalendarDetails]" . $th);
             return response()->json(['error' => 'something went wrong'], 500);
         }
@@ -357,7 +348,7 @@ class MasterController extends Controller
             return response()->json(["message" => "Status Updated Sucessfully"], 200);
         }catch (\Throwable $th) {
             DB::rollBack();
-            Helpers::addError($th);
+            Helpers::addErrorLog($th);
             Log::info("[ERROR] [Web] [Master] [MasterController] [changeCropCalendarStatus]" . $th);
             return response()->json(['error' => 'something went wrong'], 500);
         }
@@ -366,17 +357,15 @@ class MasterController extends Controller
     //crop calendar list
     public function cropCalendarList(Request $request){
         try{
-            DB::beginTransaction();
-
             $cropCalendarList = CropCalendarTemplate::all();
 
-            DB::commit();
             return response()->json(["data" => $cropCalendarList], 200);
         }catch (\Throwable $th) {
             DB::rollBack();
-            Helpers::addError($th);
+            Helpers::addErrorLog($th);
             Log::info("[ERROR] [Web] [Master] [MasterController] [cropCalendarList]" . $th);
             return response()->json(['error' => 'something went wrong'], 500);
         }
     }
+
 }

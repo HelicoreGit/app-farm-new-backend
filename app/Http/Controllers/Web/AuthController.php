@@ -4,13 +4,15 @@ namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-use App\Models\User;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Auth;
 use Tymon\JWTAuth\Facades\JWTAuth;
 use Tymon\JWTAuth\Exceptions\JWTException;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
+use App\Helpers;
+
+use App\Models\User;
 
 class AuthController extends Controller
 {
@@ -58,6 +60,7 @@ class AuthController extends Controller
             }
             return response()->json(['error' => 'Invalid Email'], 400);
         }catch (\Throwable $th) {
+            Helpers::addErrorLog($th);
             Log::info("[ERROR][Web][AuthController][login]" . $th);
             return response()->json(['error' => 'something went wrong'], 500);
         }

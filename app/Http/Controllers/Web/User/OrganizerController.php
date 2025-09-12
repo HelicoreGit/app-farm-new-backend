@@ -45,6 +45,7 @@ class OrganizerController extends Controller
                 return response()->json(['errors' => $validator->errors()], 400);
             }
 
+            // update organizer details
             if(isset($arrInput["id"]) && $arrInput["id"]){
 
                 $organizerId = $arrInput["id"];
@@ -65,6 +66,7 @@ class OrganizerController extends Controller
 
                 $status = 'Updated';
             }else{
+                // fetch unique_no from global
                 $globalData = FarmGlobal::where('id',1)->first();
                 $orgNo = $globalData->organizer_no + 1;
                 
@@ -89,6 +91,7 @@ class OrganizerController extends Controller
                     "acreage_capacity" => $arrInput["acreage_capacity"]
                 ]);
 
+                // update unique_no for organizer in gloabl
                 FarmGlobal::where('id',1)->update(["organizer_no" => $orgNo]);
                 $status = 'Added';
             }
@@ -96,7 +99,8 @@ class OrganizerController extends Controller
             //S3 image path
             $strUserFolder = "/organizer/".$organizerId."/";
 
-           if(isset($arrInput["photo"]) && $arrInput["photo"]){
+            // upload image
+            if(isset($arrInput["photo"]) && $arrInput["photo"]){
                 $photo = Helpers::uploadFileS3($strUserFolder,$arrInput["photo"]);
                 User::where('id', $organizerId)->update(['photo' => $photo]);
             }
@@ -106,7 +110,7 @@ class OrganizerController extends Controller
             return response()->json(['message' => 'Organizer Details '.$status.' Sucessfully'], 200);
         }catch (\Throwable $th) {
             DB::rollBack();
-            Helpers::addError($th);
+            Helpers::addErrorLog($th);
             Log::info("[ERROR][Web][User][OrganizerController][addOrEditOrganizer]" . $th);
             return response()->json(['error' => 'something went wrong'], 500);
         }
@@ -120,13 +124,13 @@ class OrganizerController extends Controller
             // fetch requested data
             $arrInput = $request->all();
 
-            $userList = User::with('organizer_details','farmer_details')->where('type',$arrInput["user_type"])->get();
+            $userList = User::with('organizer_details')->where('type',$arrInput["user_type"])->get();
 
             DB::commit();
             return response()->json(['data' => $userList], 200);
         }catch (\Throwable $th) {
             DB::rollBack();
-            Helpers::addError($th);
+            Helpers::addErrorLog($th);
             Log::info("[ERROR][Web][User][OrganizerController][listAllUsers]" . $th);
             return response()->json(['error' => 'something went wrong'], 500);
         }

@@ -62,8 +62,4 @@ class User extends Authenticatable implements JWTSubject
     public function organizer_details(){
         return $this->hasMany('App\Models\User\OrganizerDetails','user_id','id');
     }
-
-    public function farmer_details(){
-        return $this->hasMany('App\Models\User\FarmerDetails','user_id','id');
-    }
 }

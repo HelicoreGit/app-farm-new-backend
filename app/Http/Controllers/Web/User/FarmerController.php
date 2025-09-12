@@ -78,7 +78,7 @@ class FarmerController extends Controller
             return response()->json(['message' => 'Farmer Details '. $status .' Sucessfully'], 200);
         }catch (\Throwable $th) {
             DB::rollBack();
-            Helpers::addError($th);
+            Helpers::addErrorLog($th);
             Log::info("[ERROR][Web][User][FarmerController][addOrEditFarmerDetails]" . $th);
             return response()->json(['error' => 'something went wrong'], 500);
         }
@@ -95,7 +95,7 @@ class FarmerController extends Controller
             return response()->json(['data' => $farmersList], 200);
         }catch (\Throwable $th) {
             DB::rollBack();
-            Helpers::addError($th);
+            Helpers::addErrorLog($th);
             Log::info("[ERROR][Web][User][FarmerController][listAllFarmers]" . $th);
             return response()->json(['error' => 'something went wrong'], 500);
         }

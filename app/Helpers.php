@@ -37,7 +37,7 @@ class Helpers
 		}
 	}
 
-    public static function addError($e){
+    public static function addErrorLog($e){
 		try {
 			Error::create([
                 'message'    => $e->getMessage(),
