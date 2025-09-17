@@ -87,14 +87,9 @@ class FarmerController extends Controller
     //list all farmers 
     public function listAllFarmers(Request $request){
         try{
-            DB::beginTransaction();
-
             $farmersList = Farmer::all();
-
-            DB::commit();
             return response()->json(['data' => $farmersList], 200);
         }catch (\Throwable $th) {
-            DB::rollBack();
             Helpers::addErrorLog($th);
             Log::info("[ERROR][Web][User][FarmerController][listAllFarmers]" . $th);
             return response()->json(['error' => 'something went wrong'], 500);

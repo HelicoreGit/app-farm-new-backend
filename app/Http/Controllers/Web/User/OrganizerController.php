@@ -119,17 +119,12 @@ class OrganizerController extends Controller
     //list all users 
     public function listAllUsers(Request $request){
         try{
-            DB::beginTransaction();
-
             // fetch requested data
             $arrInput = $request->all();
 
             $userList = User::with('organizer_details')->where('type',$arrInput["user_type"])->get();
-
-            DB::commit();
             return response()->json(['data' => $userList], 200);
         }catch (\Throwable $th) {
-            DB::rollBack();
             Helpers::addErrorLog($th);
             Log::info("[ERROR][Web][User][OrganizerController][listAllUsers]" . $th);
             return response()->json(['error' => 'something went wrong'], 500);

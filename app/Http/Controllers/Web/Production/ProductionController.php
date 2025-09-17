@@ -38,12 +38,10 @@ class ProductionController extends Controller
             ProductionPlan::create($arrInput);
 
             DB::commit();
-
             return response()->json(["message" => 'Production Plan Added Sucessfully'], 200);
         }catch (\Throwable $th) {
             DB::rollBack();
             Helpers::addErrorLog($th);
-            Log::info("[ERROR] [Web] [Production] [ProductionController] [addProductionPlanData]" . $th);
             return response()->json(['error' => 'something went wrong'], 500);
         }
     }
