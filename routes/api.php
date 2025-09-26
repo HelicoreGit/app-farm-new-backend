@@ -62,7 +62,14 @@ Route::group(['middleware' => 'jwt', 'prefix' => 'web'], function () {
     // PRODUCTION ROUTES
     Route::group(['prefix' => 'production'], function () {
         // production plan
-        Route::post('add-production-plan', [ProductionController::class, 'addProductionPlanData']);
+        Route::post('add-update-production-plan', [ProductionController::class, 'addProductionPlanData']);
+        Route::get('production-plan-list', [ProductionController::class, 'listProductionPlan']);
 
+        Route::post('add-production-plan-farmers', [ProductionController::class, 'addProductionPlanFarmers']);
+
+        // parent seed
+        Route::post('add-update-parent-seed-stock', [ProductionController::class, 'addUpdateParentSeedStock']);
+        Route::get('parent-seed-stock-list', [ProductionController::class, 'parentSeedStockList']);
+        Route::post('change-parent-seed-stock-status/:id', [ProductionController::class, 'changeParentSeedStockStatus']);
     });
 });
