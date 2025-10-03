@@ -45,7 +45,7 @@ class ProductionController extends Controller
                 $arrInput["harvest_window_end"] = date('Y-m-d', strtotime($arrInput["sowing_window_end"] . " +$varietyData->maturity_days days"));
             }
 
-            // status for update / add
+            // action for update / add
             $action = null;
 
             // update data 
@@ -95,11 +95,26 @@ class ProductionController extends Controller
             }
 
             // create production plan
-            ProductionPlanFarmers::create($arrInput);
+            $productionOrgId = ProductionPlanOrganizers::create($arrInput)->id;
+
+            $totalacreage = 0;
 
             foreach($productionPlanFarmers as $farmer){
-                ProductionPlanOrganizers::create($farmer);
+                ProductionPlanFarmers::create($farmer);
+                $totalacreage += $farmer->production_acreage;
             }
+
+            ProductionPlanOrganizers::where('id',$productionOrgId)->update([
+                "allocated_acreage" => $totalacreage
+            ]);
+
+            $productionPlanData = ProductionPlan::where('id',$arrInput["plan_id"])->first();
+
+            $varietyData = VarietyMaster::where('id',$productionPlanData->variety_id)->first();
+            
+            $productionPlanData->update([
+                "parent_seed_indent" => $totalacreage * $varietyData->seed_rate_per_acre
+            ]);
 
             DB::commit();
             return response()->json(["message" => 'Farmers Added to the Production Plan Sucessfully'], 200);
@@ -110,25 +125,18 @@ class ProductionController extends Controller
         }
     }
 
-    // add update parent seed stock data
-    public function addUpdateParentSeedStock(Request $request){
+    
+    // add parent seed dispatch
+    public function addParentSeedDispatch(Request $request){
         try{
             DB::beginTransaction();
+
             $arrInput = $request->all();
-            $action = null;
 
-            // update data 
-            if(isset($arrInput) && isset($arrInput["id"])){
-                ParentSeedStock::where('id',$arrInput["id"])->update($arrInput);
-                $action = "Updated";
-            }else{
-                // add data
-                ParentSeedStock::create($arrInput);
-                $action = "Added";
-            }
+            ParentSeedDispatch::create($arrInput);
 
             DB::commit();
-            return response()->json(["message" => "Data ".$action." Sucessfully"], 200);
+            return response()->json(["message" => 'Dispatched Sucessfully'], 200);
         }catch (\Throwable $th) {
             DB::rollBack();
             Helpers::addErrorLog($th);
@@ -136,31 +144,4 @@ class ProductionController extends Controller
         }
     }
 
-    //change parent seed status
-    public function changeParentSeedStockStatus(Request $request, $id){
-        try{
-            DB::beginTransaction();
-
-            FertilizerMaster::where('id',$id)->update(["status" => $request->status]);
-
-            DB::commit();
-            return response()->json(["message" => "Status Updated Sucessfully"], 200);
-        }catch (\Throwable $th) {
-            DB::rollBack();
-            Helpers::addErrorLog($th);
-            return response()->json(['error' => 'something went wrong'], 500);
-        }
-    }
-
-    //parent seed stock list
-    public function parentSeedStockList(Request $request){
-        try{
-            $parentSeedStockList = ParentSeedStock::all();
-
-            return response()->json(["data" => $parentSeedStockList], 200);
-        }catch (\Throwable $th) {
-            Helpers::addErrorLog($th);
-            return response()->json(['error' => 'something went wrong'], 500);
-        }
-    }
 }
